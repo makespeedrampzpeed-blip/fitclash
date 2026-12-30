@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FitClash Friends - 1v1 Only</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{mfp:'#005AB5',mfpdark:'#004487',mfplight:'#E9F1FB'}}}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>body{font-family:'Inter',sans-serif}.no-scrollbar::-webkit-scrollbar{display:none}.tab-page{display:none}.tab-page.active{display:block}</style>
+</head>
+<body class="bg-gray-200">
+<div class="max-w-[430px] mx-auto bg-[#F1F4F8] min-h-screen relative pb-28 shadow-2xl">
+
+<!-- FRIEND LOCK GATE -->
+<div id="authGate" class="fixed inset-0 z-[100] bg-mfp flex items-center justify-center p-6">
+  <div class="bg-white rounded-3xl p-6 w-full max-w-[360px] text-center">
+    <div class="w-14 h-14 bg-mfp rounded-2xl mx-auto flex items-center justify-center text-white font-extrabold text-2xl">F</div>
+    <h2 class="font-extrabold text-xl mt-3">FitClash Friends</h2>
+    <p class="text-[12px] text-gray-500 font-semibold">PRIVATE • NO GLOBAL • 1v1 ONLY • v3.0</p>
+    <input id="authName" placeholder="Your Name e.g. Rahul" class="mt-4 w-full bg-gray-50 border p-3 rounded-xl font-semibold"/>
+    <input id="authCode" placeholder="Friend Code e.g. BRO123" class="mt-2 w-full bg-gray-50 border p-3 rounded-xl font-semibold"/>
+    <button onclick="enterApp()" class="mt-3 w-full bg-mfp text-white font-bold py-3 rounded-xl">Enter Private App 🔒</button>
+    <p class="text-[11px] text-gray-400 mt-2">Ask admin for Friend Code. Demo code: BRO123</p>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="bg-white sticky top-0 z-20 px-4 pt-4 pb-3 border-b">
+  <div class="flex justify-between items-center">
+    <div class="flex items-center gap-2"><div class="w-9 h-9 bg-mfp rounded-xl flex items-center justify-center text-white font-extrabold">F</div>
+    <div><h1 class="font-extrabold text-[18px] leading-none">FitClash</h1><p class="text-[11px] text-mfp font-bold">FRIENDS ONLY • 1v1</p></div></div>
+    <div class="flex items-center gap-2"><div class="bg-orange-50 px-2.5 py-1.5 rounded-full text-[12px] font-bold">🔥 12</div><button onclick="logout()" class="w-9 h-9 bg-gray-100 rounded-full text-[14px]">⏻</button></div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="tab-home" class="tab-page active px-4 pt-4 space-y-4">
+  <div class="bg-mfp rounded-2xl p-4 text-white">
+    <p class="text-[12px] opacity-80">TODAY'S ACTIVITY - <span id="homeUser">You</span></p>
+    <div class="flex justify-between items-center mt-2">
+      <div><h2 id="homeWorkouts" class="text-3xl font-extrabold">0</h2><p class="text-[12px]">Workouts</p></div>
+      <div class="w-20 h-20 rounded-full border-[8px] border-white/30 border-t-white flex items-center justify-center"><span id="homePoints" class="font-extrabold">0</span></div>
+      <div class="text-right"><h2 id="homeSets" class="text-3xl font-extrabold">0</h2><p class="text-[12px]">Sets</p></div>
+    </div>
+    <button onclick="switchTab('log')" class="mt-3 w-full bg-white text-mfp font-bold py-2.5 rounded-xl text-[14px]">+ Log Workout</button>
+  </div>
+  <div class="bg-black text-white rounded-2xl p-4 flex items-center gap-3">
+    <div class="text-2xl">🔒</div><div><p class="font-bold text-[14px]">Private Friends Mode</p><p class="text-[12px] opacity-70">No global leaderboard. You pick opponent.</p></div>
+    <button onclick="switchTab('versus')" class="ml-auto bg-yellow-400 text-black text-[12px] font-bold px-3 py-2 rounded-lg">VS</button>
+  </div>
+  <h3 class="font-extrabold">Quick Start</h3>
+  <div class="grid grid-cols-2 gap-3">
+    <div onclick="setCategory('Strength');switchTab('exercises')" class="bg-white p-4 rounded-2xl cursor-pointer"><div class="text-3xl">💪</div><p class="font-bold">Strength</p></div>
+    <div onclick="setCategory('Stretching');switchTab('exercises')" class="bg-white p-4 rounded-2xl cursor-pointer"><div class="text-3xl">🧘</div><p class="font-bold">Stretching</p></div>
+  </div>
+  <div class="bg-green-50 border border-green-200 p-4 rounded-2xl"><p class="font-bold text-[14px]">Active 1v1 Battles: <span id="homeBattles">0</span></p><button onclick="switchTab('versus')" class="mt-2 bg-green-600 text-white text-[12px] font-bold px-3 py-2 rounded-lg">Select Opponent ⚔️</button></div>
+</div>
+
+<!-- EXERCISES -->
+<div id="tab-exercises" class="tab-page px-4 pt-4 space-y-3">
+  <div class="relative"><input id="searchInput" oninput="renderExercises()" placeholder="Search..." class="w-full bg-white rounded-xl py-3 pl-10 pr-4 text-[14px] outline-none"/><span class="absolute left-3 top-3">🔍</span></div>
+  <div id="catChips" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+  <div id="exerciseList" class="space-y-3"></div>
+  <button onclick="openModal('customModal')" class="w-full border-2 border-dashed border-mfp text-mfp font-bold py-3 rounded-2xl bg-mfplight">+ Add Personal Exercise</button>
+</div>
+
+<!-- LOG -->
+<div id="tab-log" class="tab-page px-4 pt-4 space-y-4">
+  <div class="bg-white rounded-2xl p-4">
+    <h3 class="font-extrabold text-lg">Log Workout</h3>
+    <p class="text-[12px] text-gray-500">Auto-updates your 1v1 battles</p>
+    <select id="logExerciseSelect" class="w-full mt-3 bg-gray-50 border rounded-xl p-3 font-semibold"></select>
+    <div id="setsContainer" class="space-y-2 mt-2"></div>
+    <button onclick="addSetRow()" class="mt-2 text-mfp font-bold text-[13px]">+ Add Set</button>
+    <button onclick="saveWorkout()" class="mt-4 w-full bg-mfp text-white font-bold py-3.5 rounded-xl">Submit Result 🚀</button>
+  </div>
+  <div class="bg-white rounded-2xl p-4"><h4 class="font-bold">Today's Logs</h4><div id="todayLogs" class="mt-2 space-y-2 text-[13px]"></div></div>
+</div>
+
+<!-- VERSUS - SELECT OPPONENT -->
+<div id="tab-versus" class="tab-page px-4 pt-4 space-y-3">
+  <div class="bg-gradient-to-r from-red-600 to-orange-600 rounded-2xl p-4 text-white text-center">
+    <h3 class="font-extrabold text-lg">⚔️ Select Your Opponent</h3><p class="text-[12px] opacity-90">No global. Only 1v1 with friends.</p>
+  </div>
+  <div class="bg-white rounded-2xl p-3 flex gap-2">
+    <input id="newFriendName" placeholder="Add friend name..." class="flex-1 bg-gray-50 border p-2.5 rounded-xl text-[14px]"/>
+    <button onclick="addFriend()" class="bg-black text-white font-bold px-4 rounded-xl text-[13px]">+ Add</button>
+  </div>
+  <h4 class="font-extrabold">Your Friends - Tap to Select</h4>
+  <div id="friendsList" class="space-y-2"></div>
+  <div id="vsPreview"></div>
+  <h4 class="font-extrabold">My 1v1 Battles</h4>
+  <div id="battlesList" class="space-y-2"></div>
+</div>
+
+<!-- PROFILE -->
+<div id="tab-profile" class="tab-page px-4 pt-4 space-y-4">
+  <div class="bg-white rounded-2xl p-5 text-center">
+    <div class="w-20 h-20 bg-mfp rounded-full mx-auto flex items-center justify-center text-3xl text-white font-extrabold" id="profileLetter">Y</div>
+    <h3 class="font-extrabold text-lg mt-2" id="profileName">You</h3>
+    <div class="grid grid-cols-3 gap-2 mt-4">
+      <div class="bg-[#F1F4F8] rounded-xl p-3"><p id="pWorkouts" class="font-extrabold">0</p><p class="text-[11px]">Workouts</p></div>
+      <div class="bg-[#F1F4F8] rounded-xl p-3"><p id="pPoints" class="font-extrabold">0</p><p class="text-[11px]">Points</p></div>
+      <div class="bg-[#F1F4F8] rounded-xl p-3"><p class="font-extrabold">v3.0</p><p class="text-[11px]">Friends</p></div>
+    </div>
+  </div>
+  <button onclick="switchTab('admin')" class="w-full bg-black text-white font-bold py-3 rounded-xl text-[13px]">🛡️ Admin Panel (Update for Friends)</button>
+</div>
+
+<!-- ADMIN -->
+<div id="tab-admin" class="tab-page px-4 pt-4 space-y-3">
+  <div class="bg-black text-white rounded-2xl p-4">
+    <h2 class="font-extrabold">🛡️ Admin - Friends Only</h2><p class="text-[12px] opacity-70">PIN 1234 demo</p>
+    <div id="adminLogin" class="flex gap-2 mt-2"><input id="adminPin" type="password" placeholder="PIN" class="flex-1 p-2.5 rounded-xl text-black font-bold"/><button onclick="checkAdmin()" class="bg-yellow-400 text-black font-bold px-4 rounded-xl">Unlock</button></div>
+  </div>
+  <div id="adminDash" class="hidden space-y-3">
+    <div class="bg-white p-4 rounded-2xl"><h4 class="font-bold">🔑 Friend Code (Share only with friends)</h4>
+    <div class="flex gap-2 mt-2"><input id="passInput" class="flex-1 bg-gray-50 border p-2.5 rounded-xl font-bold"/><button onclick="changePass()" class="bg-mfp text-white font-bold px-4 rounded-xl">Update</button></div></div>
+    <div class="bg-white p-4 rounded-2xl"><h4 class="font-bold">👥 Update Friend Scores</h4><div id="adminUsersList" class="mt-2 space-y-2"></div></div>
+    <div class="bg-white p-4 rounded-2xl"><h4 class="font-bold">Logs</h4><div id="adminLogsList" class="mt-2 space-y-2 text-[13px]"></div></div>
+    <button onclick="switchTab('profile')" class="w-full bg-gray-200 font-bold py-3 rounded-xl">Exit</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white border-t flex justify-around items-center py-2 z-30">
+  <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center text-mfp"><span class="text-xl">🏠</span><span class="text-[10px] font-bold">Home</span></button>
+  <button onclick="switchTab('exercises')" id="nav-exercises" class="nav-btn flex flex-col items-center text-gray-400"><span class="text-xl">📋</span><span class="text-[10px] font-bold">Exercises</span></button>
+  <button onclick="switchTab('log')" class="w-14 h-14 bg-mfp rounded-full text-white text-3xl -mt-8 border-4 border-[#F1F4F8]">+</button>
+  <button onclick="switchTab('versus')" id="nav-versus" class="nav-btn flex flex-col items-center text-gray-400"><span class="text-xl">⚔️</span><span class="text-[10px] font-bold">Versus</span></button>
+  <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center text-gray-400"><span class="text-xl">👤</span><span class="text-[10px] font-bold">Me</span></button>
+</div>
+
+<div id="infoModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center"><div class="bg-white w-full max-w-[430px] rounded-t-3xl p-5 max-h-[85vh] overflow-y-auto"><div id="infoContent"></div><button onclick="closeModal('infoModal')" class="mt-4 w-full bg-gray-100 font-bold py-3 rounded-xl">Close</button></div></div>
+<div id="customModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center"><div class="bg-white w-full max-w-[430px] rounded-t-3xl p-5"><h3 class="font-extrabold">Add Personal Exercise</h3><input id="cName" placeholder="Name" class="mt-3 w-full bg-gray-50 border p-3 rounded-xl"/><div class="grid grid-cols-2 gap-2 mt-2"><select id="cCat" class="bg-gray-50 border p-3 rounded-xl"><option>Strength</option><option>Cardio</option><option>Stretching</option><option>Cool Down</option></select><input id="cMuscle" placeholder="Muscle" class="bg-gray-50 border p-3 rounded-xl"/></div><textarea id="cDesc" placeholder="How to do..." class="mt-2 w-full bg-gray-50 border p-3 rounded-xl"></textarea><button onclick="saveCustom()" class="mt-3 w-full bg-mfp text-white font-bold py-3 rounded-xl">Save</button><button onclick="closeModal('customModal')" class="mt-2 w-full text-gray-500 font-bold">Cancel</button></div></div>
+<div id="battleModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-end justify-center"><div class="bg-white w-full max-w-[430px] rounded-t-3xl p-5"><div id="battleContent"></div><button onclick="closeModal('battleModal')" class="mt-3 w-full bg-gray-100 font-bold py-3 rounded-xl">Close</button></div></div>
+<div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-black text-white px-4 py-2 rounded-full text-[13px] font-bold z-[60]"></div>
+</div>
+
+<script>
+let categories=['All','Strength','Cardio','Stretching','Cool Down','My Custom'];
+let activeCat='All';
+let baseExercises=[
+{id:1,name:'Push-Up',cat:'Strength',muscle:'Chest',level:'Beginner',icon:'💪',desc:'Bodyweight chest builder.',steps:['Hands shoulder-width','Body straight','Chest to floor','Push up'],tip:'Keep core tight.'},
+{id:2,name:'Barbell Squat',cat:'Strength',muscle:'Legs',level:'Intermediate',icon:'🦵',desc:'King of legs.',steps:['Bar on back','Feet shoulder width','Squat deep','Drive up'],tip:'Knees over toes.'},
+{id:3,name:'Deadlift',cat:'Strength',muscle:'Back',level:'Advanced',icon:'🏋️',desc:'Full body power.',steps:['Feet under bar','Hinge hips','Flat back','Lockout'],tip:'Never round back.'},
+{id:4,name:'Pull-Up',cat:'Strength',muscle:'Back',level:'Intermediate',icon:'🧗',desc:'Upper body pull.',steps:['Overhand grip','Hang','Pull chin over','Lower slow'],tip:'No kipping.'},
+{id:5,name:'Plank',cat:'Strength',muscle:'Core',level:'Beginner',icon:'🧱',desc:'Core hold.',steps:['Forearms down','Straight line','Squeeze','Hold 60s'],tip:'Breathe.'},
+{id:6,name:'Burpees',cat:'Cardio',muscle:'Full Body',level:'Intermediate',icon:'🔥',desc:'HIIT fat burner.',steps:['Squat','Jump plank','Pushup','Jump up'],tip:'Land soft.'},
+{id:8,name:'Hamstring Stretch',cat:'Stretching',muscle:'Legs',level:'All',icon:'🦩',desc:'Release hamstrings.',steps:['Sit legs straight','Reach toes','Hold 30s'],tip:'Dont bounce.'},
+{id:9,name:'Cobra Stretch',cat:'Stretching',muscle:'Back',level:'All',icon:'🐍',desc:'Open chest.',steps:['Lie prone','Lift chest','Hold 30s'],tip:'Shoulders down.'},
+{id:11,name:'Child Pose',cat:'Cool Down',muscle:'Back',level:'All',icon:'😌',desc:'Recovery pose.',steps:['Knees wide','Arms forward','Hold 60s'],tip:'Deep breath.'},
+{id:12,name:'Cat-Cow',cat:'Cool Down',muscle:'Spine',level:'All',icon:'🐈',desc:'Spine mobility.',steps:['Tabletop','Inhale arch','Exhale round','Repeat 8x'],tip:'Slow.'},
+];
+let customEx=JSON.parse(localStorage.getItem('fit_custom')||'[]');
+let logs=JSON.parse(localStorage.getItem('fit_logs')||'[]');
+let myPoints=parseInt(localStorage.getItem('fit_points')||'1250');
+let friends=JSON.parse(localStorage.getItem('fit_friends_v3')||'[{"name":"Alex_Fit","pts":1850},{"name":"SarahLifts","pts":1620},{"name":"MikeGains","pts":1100}]');
+let battles=JSON.parse(localStorage.getItem('fit_battles_v3')||'[]');
+let selectedOpp=null;
+function getPass(){return localStorage.getItem('fit_pass_v3')||'BRO123';}
+function toast(m){let t=document.getElementById('toast');t.innerText=m;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2500);}
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+function checkAuth(){let u=localStorage.getItem('fit_user_v3');if(u){document.getElementById('authGate').style.display='none';document.getElementById('homeUser').innerText=u;document.getElementById('profileName').innerText=u;document.getElementById('profileLetter').innerText=u[0].toUpperCase();}else{document.getElementById('authGate').style.display='flex';}}
+function enterApp(){let n=document.getElementById('authName').value.trim();let c=document.getElementById('authCode').value.trim().toUpperCase();if(!n){toast('Enter your name');return;}if(c!==getPass().toUpperCase()){toast('Wrong Friend Code');return;}localStorage.setItem('fit_user_v3',n);checkAuth();toast('Welcome '+n+'! Pick opponent ⚔️');switchTab('versus');}
+function logout(){localStorage.removeItem('fit_user_v3');checkAuth();}
+function switchTab(t){document.querySelectorAll('.tab-page').forEach(d=>d.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.replace('text-mfp','text-gray-400'));let nb=document.getElementById('nav-'+t);if(nb)nb.classList.replace('text-gray-400','text-mfp');if(t==='versus'){renderFriends();renderBattles();}if(t==='home'||t==='profile')renderStats();if(t==='log')initLog();}
+function setCategory(c){activeCat=c;renderExercises();}
+function getAll(){return [...baseExercises,...customEx.map((e,i)=>({...e,id:100+i,icon:'💪'}))];}
+function renderChips(){document.getElementById('catChips').innerHTML=categories.map(c=>`<button onclick="setCategory('${c}')" class="whitespace-nowrap px-4 py-2 rounded-full text-[12px] font-bold ${activeCat===c?'bg-mfp text-white':'bg-white text-gray-600'}">${c}</button>`).join('');}
+function renderExercises(){renderChips();let q=document.getElementById('searchInput').value.toLowerCase();let all=getAll().filter(e=>{let m=activeCat==='All'?true:activeCat==='My Custom'?e.id>=100:e.cat===activeCat;return m&&(e.name.toLowerCase().includes(q)||e.muscle.toLowerCase().includes(q));});document.getElementById('exerciseList').innerHTML=all.map(e=>`<div class="bg-white rounded-2xl p-3 flex gap-3 items-center"><div class="w-14 h-14 bg-mfplight rounded-xl flex items-center justify-center text-2xl">${e.icon}</div><div class="flex-1"><p class="font-bold text-[14px]">${e.name}</p><p class="text-[11px] text-gray-500">${e.cat} • ${e.muscle}</p></div><button onclick="showInfo(${e.id})" class="bg-mfp text-white text-[12px] font-bold px-3 py-2 rounded-lg">INFO</button></div>`).join('');}
+function showInfo(id){let e=getAll().find(x=>x.id==id);document.getElementById('infoContent').innerHTML=`<div class="text-center"><div class="text-5xl">${e.icon}</div><h2 class="font-extrabold text-xl">${e.name}</h2><p class="text-[12px] text-gray-500">${e.cat} | ${e.muscle}</p></div><div class="bg-mfplight p-3 rounded-xl mt-3 text-[13px]">${e.desc}</div><ol class="mt-2 space-y-1">${(e.steps||[]).map((s,i)=>`<li class="bg-gray-50 p-2 rounded-lg text-[13px]">${i+1}. ${s}</li>`).join('')}</ol><div class="bg-yellow-50 p-3 rounded-xl mt-2 text-[13px]">💡 ${e.tip||''}</div><button onclick="closeModal('infoModal');switchTab('log')" class="mt-3 w-full bg-mfp text-white font-bold py-3 rounded-xl">Log This</button>`;openModal('infoModal');}
+function saveCustom(){let n=document.getElementById('cName').value;if(!n){toast('Enter name');return;}customEx.push({name:n,cat:document.getElementById('cCat').value,muscle:document.getElementById('cMuscle').value||'Full Body',level:'Custom',desc:document.getElementById('cDesc').value||'My exercise'});localStorage.setItem('fit_custom',JSON.stringify(customEx));closeModal('customModal');renderExercises();toast('Added ✅');}
+function initLog(){let all=getAll();document.getElementById('logExerciseSelect').innerHTML=all.map(e=>`<option value="${e.id}">${e.name} (${e.cat})</option>`).join('');if(document.getElementById('setsContainer').children.length===0){addSetRow();addSetRow();addSetRow();}renderToday();}
+function addSetRow(){let d=document.createElement('div');d.className='flex gap-2 items-center set-row';d.innerHTML=`<span class="font-bold text-[12px] w-6">${document.querySelectorAll('.set-row').length+1}</span><input type="number" placeholder="Reps" class="rep-in w-full bg-gray-50 border p-2.5 rounded-lg"/><input type="number" placeholder="Kg" class="wt-in w-full bg-gray-50 border p-2.5 rounded-lg"/>`;document.getElementById('setsContainer').appendChild(d);}
+function saveWorkout(){let exId=document.getElementById('logExerciseSelect').value;let ex=getAll().find(e=>e.id==exId);let rows=[...document.querySelectorAll('.set-row')];let sets=rows.map(r=>({reps:parseInt(r.querySelector('.rep-in').value)||10,wt:parseInt(r.querySelector('.wt-in').value)||0})).filter(s=>s.reps>0);if(!sets.length){toast('Add 1 set');return;}let pts=Math.round(sets.length*10+sets.reduce((a,s)=>a+s.reps,0)*0.5+sets.reduce((a,s)=>a+s.wt,0)*0.2);logs.push({ex:ex.name,sets:sets.length,pts});myPoints+=pts;localStorage.setItem('fit_logs',JSON.stringify(logs));localStorage.setItem('fit_points',myPoints);battles.forEach(b=>{b.myScore+=pts;b.oppScore+=Math.floor(Math.random()*20)+5;});localStorage.setItem('fit_battles_v3',JSON.stringify(battles));document.getElementById('setsContainer').innerHTML='';initLog();renderStats();toast(`+${pts} pts! Updated in 1v1 ⚔️`);switchTab('versus');renderFriends();renderBattles();}
+function renderToday(){document.getElementById('todayLogs').innerHTML=logs.slice(-4).reverse().map(l=>`<div class="bg-gray-50 p-2.5 rounded-xl flex justify-between"><span class="font-bold">${l.ex} • ${l.sets} sets</span><span class="font-bold text-mfp">+${l.pts}</span></div>`).join('')||'No logs yet.';}
+function renderStats(){let w=logs.length,s=logs.reduce((a,l)=>a+l.sets,0);document.getElementById('homeWorkouts').innerText=w;document.getElementById('homeSets').innerText=s;document.getElementById('homePoints').innerText=myPoints;document.getElementById('pWorkouts').innerText=w;document.getElementById('pPoints').innerText=myPoints;document.getElementById('homeBattles').innerText=battles.length;}
+// VERSUS LOGIC - SELECT OPPONENT
+function renderFriends(){localStorage.setItem('fit_friends_v3',JSON.stringify(friends));document.getElementById('friendsList').innerHTML=friends.map(f=>`<div onclick="selectOpponent('${f.name}')" class="cursor-pointer flex items-center gap-3 p-3 rounded-2xl ${selectedOpp===f.name?'bg-mfp text-white shadow-lg':'bg-white'}"><div class="w-10 h-10 rounded-full ${selectedOpp===f.name?'bg-white text-mfp':'bg-gray-200'} flex items-center justify-center font-extrabold">${f.name[0].toUpperCase()}</div><div class="flex-1"><p class="font-bold text-[14px]">${f.name}</p><p class="text-[11px] opacity-70">${f.pts} pts</p></div>${selectedOpp===f.name?'<span class="font-bold text-[12px]">✔ SELECTED</span>':'<span class="text-[12px] font-bold bg-gray-100 px-3 py-1.5 rounded-lg text-gray-600">SELECT</span>'}</div>`).join('');renderVsPreview();}
+function addFriend(){let n=document.getElementById('newFriendName').value.trim();if(!n){toast('Enter friend name');return;}if(friends.find(f=>f.name.toLowerCase()===n.toLowerCase())){toast('Already added');return;}friends.push({name:n,pts:800+Math.floor(Math.random()*400)});document.getElementById('newFriendName').value='';renderFriends();toast(n+' added! Now select him as opponent');}
+function selectOpponent(name){selectedOpp=name;renderFriends();}
+function renderVsPreview(){let d=document.getElementById('vsPreview');if(!selectedOpp){d.innerHTML='';return;}let f=friends.find(x=>x.name===selectedOpp);let me=localStorage.getItem('fit_user_v3')||'You';d.innerHTML=`<div class="bg-black text-white rounded-2xl p-4 text-center"><p class="text-[11px] font-bold text-yellow-400">1v1 READY</p><div class="flex justify-between items-center mt-2"><div><div class="w-12 h-12 bg-mfp rounded-full mx-auto flex items-center justify-center font-extrabold text-lg">${me[0].toUpperCase()}</div><p class="font-bold text-[13px] mt-1">${me}</p><p class="font-extrabold text-yellow-400">${myPoints}</p></div><div class="text-3xl font-extrabold">VS</div><div><div class="w-12 h-12 bg-red-600 rounded-full mx-auto flex items-center justify-center font-extrabold text-lg">${f.name[0].toUpperCase()}</div><p class="font-bold text-[13px] mt-1">${f.name}</p><p class="font-extrabold text-yellow-400">${f.pts}</p></div></div><button onclick="startBattle()" class="mt-3 w-full bg-yellow-400 text-black font-bold py-3 rounded-xl">Start Battle with ${f.name} ⚔️</button></div>`;}
+function startBattle(){if(!selectedOpp){toast('Select opponent first');return;}let f=friends.find(x=>x.name===selectedOpp);let b={id:Date.now(),opponent:f.name,myScore:myPoints,oppScore:f.pts};battles.push(b);localStorage.setItem('fit_battles_v3',JSON.stringify(battles));renderBattles();openBattle(b.id);toast('Battle started!');}
+function renderBattles(){document.getElementById('battlesList').innerHTML=battles.slice().reverse().map(b=>{let win=b.myScore>=b.oppScore;let total=b.myScore+b.oppScore||1;let pct=Math.round(b.myScore/total*100);return `<div onclick="openBattle(${b.id})" class="bg-white p-3 rounded-2xl cursor-pointer"><div class="flex justify-between text-[13px] font-bold"><span>You: ${b.myScore}</span><span class="${win?'text-green-600':'text-red-600'}">${win?'WINNING 🏆':'LOSING 😤'}</span><span>${b.opponent}: ${b.oppScore}</span></div><div class="bg-gray-200 h-2 rounded-full mt-2 flex overflow-hidden"><div class="bg-mfp h-2" style="width:${pct}%"></div><div class="bg-red-500 h-2 flex-1"></div></div><p class="text-[11px] text-gray-500 mt-1">You vs ${b.opponent} • Tap to view</p></div>`;}).join('')||'<p class="text-gray-400 text-[13px]">No battles yet. Select opponent above.</p>';document.getElementById('homeBattles').innerText=battles.length;}
+function openBattle(id){let b=battles.find(x=>x.id==id);if(!b)return;let win=b.myScore>=b.oppScore;document.getElementById('battleContent').innerHTML=`<div class="text-center"><p class="font-extrabold text-lg">You ⚔️ ${b.opponent}</p><p class="text-[12px] ${win?'text-green-600 font-bold':'text-red-600 font-bold'}">${win?'YOU ARE LEADING! Keep pushing':'OPPONENT LEADING! Log workout now!'}</p><div class="grid grid-cols-2 gap-3 mt-3"><div class="bg-mfplight p-4 rounded-2xl"><p class="font-bold">You</p><p class="font-extrabold text-2xl text-mfp">${b.myScore}</p></div><div class="bg-red-50 p-4 rounded-2xl"><p class="font-bold">${b.opponent}</p><p class="font-extrabold text-2xl text-red-600">${b.oppScore}</p></div></div><button onclick="closeModal('battleModal');switchTab('log')" class="mt-3 w-full bg-black text-white font-bold py-3 rounded-xl">+ Log Workout to Score</button><button onclick="deleteBattle(${b.id})" class="mt-2 text-red-500 text-[12px] font-bold">End Battle</button></div>`;openModal('battleModal');}
+function deleteBattle(id){battles=battles.filter(b=>b.id!==id);localStorage.setItem('fit_battles_v3',JSON.stringify(battles));closeModal('battleModal');renderBattles();}
+function checkAdmin(){if(document.getElementById('adminPin').value==='1234'){document.getElementById('adminLogin').classList.add('hidden');document.getElementById('adminDash').classList.remove('hidden');document.getElementById('passInput').value=getPass();renderAdmin();}else toast('Wrong PIN');}
+function renderAdmin(){document.getElementById('adminUsersList').innerHTML=friends.map((f,i)=>`<div class="bg-gray-50 p-2 rounded-xl flex justify-between items-center"><span class="font-bold">${f.name} • ${f.pts}</span><div class="flex gap-1"><input id="pts-${i}" type="number" placeholder="+pts" class="w-20 border p-1.5 rounded-lg text-[12px]"/><button onclick="updateFriendPts(${i})" class="bg-mfp text-white text-[12px] font-bold px-2 rounded-lg">Update</button></div></div>`).join('');document.getElementById('adminLogsList').innerHTML=logs.slice().reverse().map((l,i)=>`<div class="bg-gray-50 p-2 rounded-xl flex justify-between"><span>${l.ex} +${l.pts}</span><button onclick="deleteLog(${logs.length-1-i})" class="text-red-600 font-bold">Delete</button></div>`).join('')||'No logs';}
+function updateFriendPts(i){let v=parseInt(document.getElementById('pts-'+i).value);if(!v)return;friends[i].pts+=v;localStorage.setItem('fit_friends_v3',JSON.stringify(friends));renderAdmin();renderFriends();toast('Updated for '+friends[i].name);}
+function deleteLog(idx){logs.splice(idx,1);localStorage.setItem('fit_logs',JSON.stringify(logs));renderAdmin();renderStats();}
+function changePass(){let v=document.getElementById('passInput').value.trim();if(!v)return;localStorage.setItem('fit_pass_v3',v);toast('Friend Code updated! Share new code only with friends: '+v);}
+checkAuth();renderExercises();initLog();renderStats();renderFriends();renderBattles();
+</script>
+</body>
+</html>
